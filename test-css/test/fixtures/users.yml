@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  role: MyString
+  full_name: MyString
+  phone_number: MyString
+  email: MyString
+  wallet_balance: 9.99
+  status: MyString
+
+two:
+  role: MyString
+  full_name: MyString
+  phone_number: MyString
+  email: MyString
+  wallet_balance: 9.99
+  status: MyString

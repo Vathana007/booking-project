@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import '../../data/services/api_service.dart';
-import '../../widgets/custom_button/custom_button.dart';
-import '../../widgets/custom_text_field/custom_text_field.dart';
-import '../../theme/app_colors.dart';
+import '../../core/widgets/custom_button/custom_button.dart';
+import '../../core/widgets/custom_text_field/custom_text_field.dart';
+import '../../core/theme/app_colors.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import '../../data/services/auth_storage_service.dart';
 

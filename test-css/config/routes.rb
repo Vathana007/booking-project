@@ -7,8 +7,16 @@ Rails.application.routes.draw do
       post 'forgot_password', to: 'auth#forgot_password'
       post 'reset_password', to: 'auth#reset_password'
       post 'google_login', to: 'auth#google_login'
+
+      resources :buses do
+        collection do
+          post 'search'
+        end
+      end
     end
   end
+
+
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

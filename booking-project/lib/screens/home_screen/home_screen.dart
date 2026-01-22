@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../data/services/auth_storage_service.dart';
-import '../../theme/app_colors.dart';
-import '../../widgets/trip_type_toggle/trip_type_toggle.dart';
-import '../../widgets/input_tile/input_tile.dart';
-import '../../widgets/search_button/search_button.dart';
-import '../../widgets/price_card/price_card.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/utils/date_formatter.dart';
+import '../../core/widgets/trip_type_toggle/trip_type_toggle.dart';
+import '../../core/widgets/input_tile/input_tile.dart';
+import '../../core/widgets/search_button/search_button.dart';
+import '../../core/widgets/price_card/price_card.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -18,6 +19,11 @@ class _HomeScreenState extends State<HomeScreen> {
   Map<String, dynamic>? _userData;
 
   bool isOneWay = true;
+
+  final TextEditingController fromController = TextEditingController();
+  final TextEditingController toController = TextEditingController();
+  DateTime? selectedDate;
+  DateTime? returnDate;
 
   @override
   void initState() {
@@ -35,6 +41,13 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _logout() async {
     await _authStorage.logout();
     Navigator.pushReplacementNamed(context, '/login');
+  }
+
+  @override
+  void dispose() {
+    fromController.dispose();
+    toController.dispose();
+    super.dispose();
   }
 
   @override
@@ -79,7 +92,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     radius: 22,
                     backgroundImage: NetworkImage(
                       _userData?['profile_image'] ??
-                          'https://randomuser.me/api/portraits/women/44.jpg',
+                          'assets/logo.png',
                     ),
                   ),
                 ],
@@ -129,7 +142,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         children: [
                           Expanded(
                             child: GestureDetector(
-                              onTap: () => setState(() => isOneWay = true),
+                              onTap: () {
+                                setState(() {
+                                  isOneWay = true;
+                                  returnDate = null;
+                                });
+                              },
                               child: TripTypeToggle(
                                 title: 'One-way',
                                 selected: isOneWay,
@@ -151,34 +169,102 @@ class _HomeScreenState extends State<HomeScreen> {
 
                     const SizedBox(height: 16),
 
-                    const InputTile(
-                      icon: Icons.location_on_outlined,
-                      title: 'Manchester, United Kingdom',
+                    // From input
+                    TextField(
+                      controller: fromController,
+                      decoration: const InputDecoration(
+                        prefixIcon: Icon(Icons.location_on_outlined),
+                        hintText: 'From',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(12)),
+                        ),
+                        contentPadding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                      ),
                     ),
                     const SizedBox(height: 12),
 
-                    const InputTile(
-                      icon: Icons.flag_outlined,
-                      title: 'Paris, France',
+                    // To input
+                    TextField(
+                      controller: toController,
+                      decoration: const InputDecoration(
+                        prefixIcon: Icon(Icons.flag_outlined),
+                        hintText: 'To',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(12)),
+                        ),
+                        contentPadding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                      ),
                     ),
                     const SizedBox(height: 12),
 
-                    InputTile(
-                      icon: Icons.calendar_month_outlined,
-                      title: 'Sun, Nov 6',
-                      trailing: isOneWay
-                          ? const Text(
-                              '+ Add return',
-                              style: TextStyle(color: AppColors.successGreen),
-                            )
-                          : null,
+                    // Departure date picker
+                    GestureDetector(
+                      onTap: () async {
+                        final picked = await showDatePicker(
+                          context: context,
+                          initialDate: selectedDate ?? DateTime.now(),
+                          firstDate: DateTime.now(),
+                          lastDate: DateTime.now().add(const Duration(days: 365)),
+                        );
+                        if (picked != null) setState(() => selectedDate = picked);
+                      },
+                      child: InputTile(
+                        icon: Icons.calendar_month_outlined,
+                        title: selectedDate != null
+                          ? 'Depart: ${DateFormatter.formatDate(selectedDate!)}'
+                          : 'Select departure date',
+                        trailing: !isOneWay
+                            ? const Icon(Icons.arrow_forward_rounded, color: AppColors.primaryBlue)
+                            : null,
+                      ),
                     ),
+
+                    // Return date picker for round trip
+                    if (!isOneWay)
+                      GestureDetector(
+                        onTap: () async {
+                          final picked = await showDatePicker(
+                            context: context,
+                            initialDate: returnDate ?? (selectedDate ?? DateTime.now()).add(const Duration(days: 1)),
+                            firstDate: selectedDate ?? DateTime.now(),
+                            lastDate: DateTime.now().add(const Duration(days: 365)),
+                          );
+                          if (picked != null) setState(() => returnDate = picked);
+                        },
+                        child: InputTile(
+                          icon: Icons.calendar_month_outlined,
+                          title: returnDate != null
+                            ? 'Return: ${DateFormatter.formatDate(returnDate!)}'
+                            : 'Select return date',
+                        ),
+                      ),
 
                     const SizedBox(height: 20),
 
                     SearchButton(
                       onPressed: () {
-                        // TODO: Implement search logic
+                        if (fromController.text.isEmpty ||
+                            toController.text.isEmpty ||
+                            selectedDate == null ||
+                            (!isOneWay && returnDate == null)) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Please fill all fields'),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                          return;
+                        }
+                        Navigator.pushNamed(
+                          context,
+                          '/bus_search_results',
+                          arguments: {
+                            'from': fromController.text,
+                            'to': toController.text,
+                            'date': selectedDate!,
+                            if (!isOneWay) 'returnDate': returnDate,
+                          },
+                        );
                       },
                     ),
                   ],
@@ -188,15 +274,15 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 24),
 
               /// Cheap tickets
-              const Text(
-                'Cheap bus tickets',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textDark,
-                ),
-              ),
-              const SizedBox(height: 8),
+              // const Text(
+              //   'Cheap bus tickets',
+              //   style: TextStyle(
+              //     fontSize: 18,
+              //     fontWeight: FontWeight.bold,
+              //     color: AppColors.textDark,
+              //   ),
+              // ),
+              // const SizedBox(height: 8),
 
               const PriceCard(),
             ],

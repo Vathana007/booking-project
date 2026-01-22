@@ -1,0 +1,27 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  company: MyString
+  from: MyString
+  to: MyString
+  date: 2026-01-21
+  departure_time: MyString
+  arrival_time: MyString
+  price: 9.99
+  seat_available: 1
+  bus_type: MyString
+  rating: 1.5
+  amenities: MyText
+
+two:
+  company: MyString
+  from: MyString
+  to: MyString
+  date: 2026-01-21
+  departure_time: MyString
+  arrival_time: MyString
+  price: 9.99
+  seat_available: 1
+  bus_type: MyString
+  rating: 1.5
+  amenities: MyText

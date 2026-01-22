@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../data/services/api_service.dart';
-import '../../widgets/custom_button/custom_button.dart';
-import '../../widgets/custom_text_field/custom_text_field.dart';
-import '../../theme/app_colors.dart';
+import '../../core/widgets/custom_button/custom_button.dart';
+import '../../core/widgets/custom_text_field/custom_text_field.dart';
+import '../../core/theme/app_colors.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
